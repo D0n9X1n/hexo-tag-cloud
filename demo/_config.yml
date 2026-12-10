@@ -58,7 +58,7 @@ theme: landscape
 tag_cloud:
   textFont:        "Helvetica, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif"
   textColor:       '#0a8eff'
-  textHeight:      26
+  textHeight:      18
   outlineColor:    '#e2eaf1'
   maxSpeed:        0.04
   pauseOnSelected: true

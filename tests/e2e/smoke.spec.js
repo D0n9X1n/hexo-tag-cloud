@@ -92,3 +92,43 @@ test('TagCanvas loads CJK / Cyrillic / HTML-special tags from the DOM (B/T7)',
     `canvas must render some opaque pixels; got: ${result.opaque}`
   ).toBeGreaterThan(100);
 });
+
+/* global window, document */ // page.evaluate / addInitScript bodies run in the browser
+test.describe('v3.1.1 ball: weighted, crisp, scroll-friendly', () => {
+  test.use({ deviceScaleFactor: 2 });
+
+  test('HiDPI backing store, weighted sizes, and the page scrolls over the cloud',
+      async ({ page, siteUrl }) => {
+    // A sidebar-sized canvas on a page tall enough to scroll.
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const s = document.createElement('style');
+        s.textContent = '#resCanvas{width:280px!important} body{min-height:3000px}';
+        document.head.appendChild(s);
+      });
+    });
+    await page.goto(siteUrl + '/');
+    await page.waitForFunction(() => (
+      // eslint-disable-next-line no-undef
+      typeof TagCanvas !== 'undefined' && TagCanvas.tc && TagCanvas.tc.resCanvas
+    ));
+    const r = await page.evaluate(() => {
+      // eslint-disable-next-line no-undef
+      const tc = TagCanvas.tc.resCanvas;
+      const cv = document.getElementById('resCanvas');
+      const heights = new Set(tc.taglist.map((t) => Math.round(t.textHeight * 10)));
+      return { w: cv.width, h: cv.height, cssW: cv.clientWidth, weight: tc.weight,
+        distinct: heights.size };
+    });
+    expect(r.w, 'backing store = rendered width x DPR').toBe(Math.round(r.cssW * 2));
+    expect(r.h).toBe(r.w);
+    expect(r.weight, 'tags with different post counts are weighted').toBe(true);
+    expect(r.distinct, 'weighted tags render at more than one size').toBeGreaterThan(1);
+
+    const box = await page.locator('#resCanvas').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, 300);
+    await page.waitForFunction((y) => window.scrollY > y, before);
+  });
+});
