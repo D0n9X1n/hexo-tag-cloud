@@ -259,23 +259,15 @@ test('HiDPI: leaves CSS-sized canvases alone', () => {
   assert.deepEqual(env.canvas.style, {});
 });
 
-test('HiDPI: pins the old size when no CSS sizes the canvas', () => {
-  const env = run(renderTagCloudJs(baseOpts), fakeEnv({ dpr: 2, attrSized: true }));
-  assert.equal(env.starts[0].canvasWidth, 500);
-  assert.deepEqual(env.canvas.style, { width: '250px', height: '250px' });
-  assert.equal(env.canvas.clientWidth, 250);
-  assert.equal(env.canvas.clientHeight, 250);
-});
-
-test('HiDPI: a padded canvas keeps its box when pinned', () => {
-  const env = run(renderTagCloudJs(baseOpts), fakeEnv({ dpr: 2, attrSized: true, padding: 10 }));
-  assert.deepEqual(env.canvas.style, { width: '250px', height: '250px' });
-  assert.equal(env.canvas.clientWidth, 270);
-});
-
-test('HiDPI: pins from client size when getComputedStyle is missing', () => {
-  const env = run(renderTagCloudJs(baseOpts), fakeEnv({ dpr: 2, attrSized: true, noComputedStyle: true }));
-  assert.deepEqual(env.canvas.style, { width: '250px', height: '250px' });
+test('HiDPI: stays at the attribute size when the box would move', () => {
+  for (const o of [{ attrSized: true }, { attrSized: true, padding: 10 }]) {
+    const env = run(renderTagCloudJs(baseOpts), fakeEnv({ dpr: 2, ...o }));
+    assert.equal(env.starts.length, 1, JSON.stringify(o));
+    assert.equal(env.starts[0].canvasWidth, 250, JSON.stringify(o));
+    assert.equal(env.starts[0].textHeight, 15, JSON.stringify(o));
+    assert.deepEqual(env.canvas.style, {}, JSON.stringify(o));
+    assert.equal(env.canvas.clientWidth, 250 + 2 * (o.padding || 0), JSON.stringify(o));
+  }
 });
 
 test('HiDPI: caps devicePixelRatio at 2 and keeps non-square aspect', () => {

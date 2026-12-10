@@ -31,8 +31,9 @@ in your theme so that every tag gets the same size.
 
 ## Is the text sharp on Retina screens?
 
-Yes. The canvas draws at the screen's pixel ratio, up to 2×. The canvas keeps
-its size on the page; only its drawing resolution changes.
+Yes, when CSS sets the canvas width, as the default `style="width: 100%;"` does.
+The canvas then draws at the screen's pixel ratio, up to 2×. It keeps its size on
+the page; only its drawing resolution changes.
 
 ## Does the cloud stop the page from scrolling?
 

@@ -61,7 +61,10 @@ canvas stretched to the container width.
 These attributes set the shape and the starting resolution. At start-up the
 cloud draws at the canvas's on-page width times the screen's pixel ratio (up to
 2×), so text stays sharp. Text scales by the same factor, so the layout matches
-the attribute size. The canvas's on-page size never changes.
+the attribute size. The canvas's on-page size never changes: if the sharper
+size would move the box (for example, no CSS width, or a flex layout that grows
+it), the cloud draws at the attribute size instead. The default
+`style="width: 100%;"` keeps the sharp path.
 
 ## Tag sizes
 

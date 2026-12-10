@@ -167,12 +167,31 @@ test.describe('v3.1.1 ball: on-page size never changes', () => {
     test.use({ deviceScaleFactor: 2 });
     test('a canvas no CSS sizes keeps its 250x250 box', async ({ page, siteUrl }) => {
       const r = await measure(page, siteUrl, '#resCanvas{display:block}');
-      expect(r).toEqual({ w: 500, cssW: 250, cssH: 250 });
+      expect(r).toEqual({ w: 250, cssW: 250, cssH: 250 });
     });
     test('a padded canvas no CSS sizes keeps its 270x270 box', async ({ page, siteUrl }) => {
       const r = await measure(page, siteUrl,
         '#resCanvas{display:block;box-sizing:content-box;padding:10px}');
-      expect(r).toEqual({ w: 540, cssW: 270, cssH: 270 }); // backing = clientWidth (incl. padding) x 2
+      expect(r).toEqual({ w: 250, cssW: 270, cssH: 270 });
+    });
+    test('a flex-grow canvas keeps its width and its sibling\'s', async ({ page, siteUrl }) => {
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          const c = document.getElementById('resCanvas');
+          const row = document.createElement('div');
+          row.id = 'row';
+          const sib = document.createElement('div');
+          sib.id = 'sib';
+          c.parentNode.insertBefore(row, c);
+          row.appendChild(c);
+          row.appendChild(sib);
+        });
+      });
+      const r = await measure(page, siteUrl,
+        '#row{display:flex;width:550px} #resCanvas,#sib{flex:1 1 auto;min-width:0} #sib{width:100px}');
+      const sib = await page.evaluate(() => document.getElementById('sib').getBoundingClientRect().width);
+      expect(r.cssW).toBe(350);
+      expect(sib).toBe(200);
     });
   });
 });
