@@ -21,7 +21,7 @@ Use Node.js 20 or 22. CI runs Node 20, and c8 crashes on Node 26.
 ```bash
 npm run lint            # ESLint
 npm run test:server     # node --test, c8 100/100/100/100 enforced
-npm run test:e2e        # Playwright (chromium); installs browsers on first run
+npm run test:e2e        # Playwright (chromium); runs `playwright install chromium` first
 npm test                # all of the above (CI parity)
 ```
 
@@ -144,6 +144,9 @@ Every page has two files: English `wiki/<Page>.md` and Chinese
 `python3 scripts/check-wiki.py` in CI:
 
 - Each file starts with a language-switch link to its counterpart.
+- `wiki/_Sidebar.md` is the one exception: it has no counterpart and holds both
+  languages, an English `<details open>` block and a collapsed `简体中文` block.
+  Each block links every page of its language, Home last. Add new pages to both blocks.
 - Both files have the same heading structure.
 - Pages link to other pages by bare page name (`Installation` from English
   pages, `Installation-zh-CN` from Chinese pages), never by `.md` path, and

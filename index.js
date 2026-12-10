@@ -95,22 +95,32 @@ function siteRoot(config) {
 }
 
 /**
- * Tags that have at least one post, as `{ name, url }` with root-aware,
- * percent-encoded URLs (CJK / Cyrillic slugs stay valid links).
+ * Tags that have at least one post, as `{ name, url, size }` with
+ * root-aware, percent-encoded URLs (CJK / Cyrillic slugs stay valid links).
+ * `size` is the font size in px that Hexo's `tagcloud()` helper would give
+ * the tag (10–20 by post-count rank), so inject mode weights tags the same
+ * way template installs do.
  *
  * @param {object} hexo
  * @param {string} root
- * @returns {{name: string, url: string}[]}
+ * @returns {{name: string, url: string, size: number}[]}
  */
 function collectTags(hexo, root) {
   const query = hexo.locals && hexo.locals.get('tags');
   if (!query) return [];
-  const list = typeof query.toArray === 'function' ? query.toArray() : query;
-  return list
-    .filter(function (tag) { return tag.length !== 0; })
-    .map(function (tag) {
-      return { name: String(tag.name), url: encodeURI(root + tag.path) };
-    });
+  const list = (typeof query.toArray === 'function' ? query.toArray() : query)
+    .filter(function (tag) { return tag.length !== 0; });
+  const counts = Array.from(new Set(list.map(function (tag) { return tag.length; })))
+    .sort(function (a, b) { return a - b; });
+  const top = counts.length - 1;
+  return list.map(function (tag) {
+    const ratio = top ? counts.indexOf(tag.length) / top : 0;
+    return {
+      name: String(tag.name),
+      url: encodeURI(root + tag.path),
+      size: parseFloat((10 + 10 * ratio).toFixed(2)),
+    };
+  });
 }
 
 module.exports = registerHexoTagCloud;

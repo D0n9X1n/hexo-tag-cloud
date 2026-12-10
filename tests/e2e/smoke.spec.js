@@ -92,3 +92,106 @@ test('TagCanvas loads CJK / Cyrillic / HTML-special tags from the DOM (B/T7)',
     `canvas must render some opaque pixels; got: ${result.opaque}`
   ).toBeGreaterThan(100);
 });
+
+/* global window, document */ // page.evaluate / addInitScript bodies run in the browser
+test.describe('v3.1.1 ball: weighted, crisp, scroll-friendly', () => {
+  test.use({ deviceScaleFactor: 2 });
+
+  test('HiDPI backing store, weighted sizes, and the page scrolls over the cloud',
+      async ({ page, siteUrl }) => {
+    // A sidebar-sized canvas on a page tall enough to scroll.
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const s = document.createElement('style');
+        s.textContent = '#resCanvas{width:280px!important} body{min-height:3000px}';
+        document.head.appendChild(s);
+      });
+    });
+    await page.goto(siteUrl + '/');
+    await page.waitForFunction(() => (
+      // eslint-disable-next-line no-undef
+      typeof TagCanvas !== 'undefined' && TagCanvas.tc && TagCanvas.tc.resCanvas
+    ));
+    const r = await page.evaluate(() => {
+      // eslint-disable-next-line no-undef
+      const tc = TagCanvas.tc.resCanvas;
+      const cv = document.getElementById('resCanvas');
+      const heights = new Set(tc.taglist.map((t) => Math.round(t.textHeight * 10)));
+      return { w: cv.width, h: cv.height, cssW: cv.clientWidth, weight: tc.weight,
+        distinct: heights.size };
+    });
+    expect(r.w, 'backing store = rendered width x DPR').toBe(Math.round(r.cssW * 2));
+    expect(r.h).toBe(r.w);
+    expect(r.weight, 'tags with different post counts are weighted').toBe(true);
+    expect(r.distinct, 'weighted tags render at more than one size').toBeGreaterThan(1);
+
+    const box = await page.locator('#resCanvas').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, 300);
+    await page.waitForFunction((y) => window.scrollY > y, before);
+  });
+});
+
+test.describe('v3.1.1 ball: on-page size never changes', () => {
+  async function measure(page, siteUrl, css) {
+    await page.addInitScript((rule) => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const c = document.getElementById('resCanvas');
+        c.removeAttribute('style');
+        const s = document.createElement('style');
+        s.textContent = rule;
+        document.head.appendChild(s);
+      });
+    }, css);
+    await page.goto(siteUrl + '/');
+    await page.waitForFunction(() => (
+      typeof TagCanvas !== 'undefined' && TagCanvas.tc && TagCanvas.tc.resCanvas  // eslint-disable-line no-undef
+    ));
+    return page.evaluate(() => {
+      const c = document.getElementById('resCanvas');
+      const r = c.getBoundingClientRect();
+      return { w: c.width, cssW: r.width, cssH: r.height };
+    });
+  }
+
+  test.describe('at DPR 1', () => {
+    test.use({ deviceScaleFactor: 1 });
+    test('a 250px canvas keeps its 250x250 backing store', async ({ page, siteUrl }) => {
+      const r = await measure(page, siteUrl, '#resCanvas{width:250px}');
+      expect(r).toEqual({ w: 250, cssW: 250, cssH: 250 });
+    });
+  });
+
+  test.describe('at DPR 2', () => {
+    test.use({ deviceScaleFactor: 2 });
+    test('a canvas no CSS sizes keeps its 250x250 box', async ({ page, siteUrl }) => {
+      const r = await measure(page, siteUrl, '#resCanvas{display:block}');
+      expect(r).toEqual({ w: 250, cssW: 250, cssH: 250 });
+    });
+    test('a padded canvas no CSS sizes keeps its 270x270 box', async ({ page, siteUrl }) => {
+      const r = await measure(page, siteUrl,
+        '#resCanvas{display:block;box-sizing:content-box;padding:10px}');
+      expect(r).toEqual({ w: 250, cssW: 270, cssH: 270 });
+    });
+    test('a flex-grow canvas keeps its width and its sibling\'s', async ({ page, siteUrl }) => {
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () => {
+          const c = document.getElementById('resCanvas');
+          const row = document.createElement('div');
+          row.id = 'row';
+          const sib = document.createElement('div');
+          sib.id = 'sib';
+          c.parentNode.insertBefore(row, c);
+          row.appendChild(c);
+          row.appendChild(sib);
+        });
+      });
+      const r = await measure(page, siteUrl,
+        '#row{display:flex;width:550px} #resCanvas,#sib{flex:1 1 auto;min-width:0} #sib{width:100px}');
+      const sib = await page.evaluate(() => document.getElementById('sib').getBoundingClientRect().width);
+      expect(r.cssW).toBe(350);
+      expect(sib).toBe(200);
+    });
+  });
+});

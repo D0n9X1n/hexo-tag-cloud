@@ -1,15 +1,42 @@
 (function () {
 function start() {
     if (!document.getElementById('resCanvas') || typeof TagCanvas === 'undefined') return;
-    try {
+    var canvas = document.getElementById('resCanvas');
+    var textHeight = 15;
+    var w = canvas.width, h = canvas.height;
+    var cw = canvas.clientWidth, ch = canvas.clientHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var k = w > 0 ? Math.round(cw * dpr) / w : 0;
+    if (!(k > 1.01)) k = 1;
+    if (k !== 1) {
+        canvas.width = Math.round(w * k);
+        canvas.height = Math.round(h * k);
+        if (canvas.clientWidth !== cw || canvas.clientHeight !== ch) k = 1;
+    }
+    var sizes = {}, n = 0;
+    var links = canvas.getElementsByTagName('a');
+    for (var l = 0; window.getComputedStyle && l < links.length; l++) {
+        var fs = window.getComputedStyle(links[l]).fontSize;
+        if (!sizes[fs]) { sizes[fs] = true; n++; }
+    }
+    var weighted = n > 1 && textHeight * 0.6 >= 6;
+    function run(scale) {
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
         TagCanvas.textFont = "Helvetica, Arial, \"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans CN\", \"Noto Sans CJK SC\", sans-serif";
         TagCanvas.textColour = "#333";
-        TagCanvas.textHeight = 15;
+        TagCanvas.textHeight = textHeight * scale;
         TagCanvas.outlineColour = "#E2E1C1";
         TagCanvas.maxSpeed = 0.03;
         TagCanvas.freezeActive = true;
+        TagCanvas.weight = weighted;
+        TagCanvas.weightMode = 'size';
+        TagCanvas.weightSizeMin = textHeight * 0.6 * scale;
+        TagCanvas.weightSizeMax = textHeight * 1.3 * scale;
+        TagCanvas.zoom = 0.8;
+        TagCanvas.wheelZoom = false;
         TagCanvas.outlineMethod = 'block';
-        TagCanvas.minBrightness = 0.2;
+        TagCanvas.minBrightness = 0.35;
         TagCanvas.depth = 0.92;
         TagCanvas.pulsateTo = 0.6;
         TagCanvas.initial = [0.1, -0.1];
@@ -18,16 +45,23 @@ function start() {
         TagCanvas.hideTags = false;
         TagCanvas.shadow = '#ccf';
         TagCanvas.shadowBlur = 3;
-        TagCanvas.weight = false;
         TagCanvas.imageScale = null;
         TagCanvas.fadeIn = 1000;
         TagCanvas.clickToFront = 600;
         TagCanvas.lock = false;
         TagCanvas.Start('resCanvas');
-        TagCanvas.tc['resCanvas'].Wheel(true);
+    }
+    try {
+        run(k);
     } catch (e) {
-        var container = document.getElementById('myCanvasContainer');
-        if (container) container.style.display = 'none';
+        var retried = false;
+        if (k !== 1 && document.getElementById('resCanvas') === canvas) {
+            try { run(1); retried = true; } catch (e2) { retried = false; }
+        }
+        if (!retried) {
+            var container = document.getElementById('myCanvasContainer');
+            if (container) container.style.display = 'none';
+        }
     }
 }
 if (document.readyState === 'complete') {

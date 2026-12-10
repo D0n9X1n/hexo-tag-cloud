@@ -10,6 +10,11 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 CHINESE_SUFFIX = "-zh-CN"
+SIDEBAR = PurePosixPath("wiki/_Sidebar.md")
+SIDEBAR_BLOCKS = (
+    ("English", "<details open>", "<summary><b>English</b></summary>"),
+    ("简体中文", "<details>", "<summary><b>简体中文</b></summary>"),
+)
 LEGACY_MARKERS = frozenset({"## English", "## 中文"})
 HEADING_PATTERN = re.compile(r"^(#{1,6})[ \t]+")
 LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
@@ -161,6 +166,50 @@ def validate_home_links(
         errors.append(f"{path}: missing link to {stem}")
 
 
+def validate_sidebar(
+    lines: list[str], page_stems: set[str], errors: list[str]
+) -> None:
+    """Require one English and one 简体中文 block, each linking every page of its language.
+
+    `_Sidebar.md` is navigation only. It is the one page with no language
+    counterpart and with links in both languages, one language per block.
+    """
+    blocks: list[tuple[int, int]] = []
+    start: int | None = None
+    balanced = True
+    for index, line in enumerate(lines):
+        if line.startswith("<details"):
+            balanced = balanced and start is None
+            start = index
+        elif line.strip() == "</details>":
+            balanced = balanced and start is not None
+            if start is not None:
+                blocks.append((start, index))
+            start = None
+    if len(blocks) != 2 or not balanced or start is not None:
+        errors.append(f"{SIDEBAR}: expected an English and a 简体中文 <details> block")
+        return
+    for (label, opener, summary), (first, last) in zip(SIDEBAR_BLOCKS, blocks):
+        if lines[first] != opener or lines[first + 1] != summary:
+            errors.append(f"{SIDEBAR}: {label} block must open with {opener} {summary}")
+        body = lines[first + 2 : last]
+        for line_number, target in link_targets(body, first + 3):
+            parsed = urlsplit(unquote(target))
+            if target.startswith("#") or parsed.scheme or parsed.netloc:
+                continue
+            if parsed.path not in page_stems:
+                errors.append(
+                    f"{SIDEBAR}:{line_number}: cross-page link target does not exist: {target}"
+                )
+        chinese = label != "English"
+        expected = {stem for stem in page_stems if stem.endswith(CHINESE_SUFFIX) == chinese}
+        linked = local_link_stems(body)
+        for stem in sorted(expected - linked):
+            errors.append(f"{SIDEBAR}: {label} block is missing a link to {stem}")
+        for stem in sorted(linked - expected):
+            errors.append(f"{SIDEBAR}: {label} block links {stem} from the other language")
+
+
 def main() -> int:
     """Validate paired language files, structure, links, and navigation."""
     sys.stdout.reconfigure(encoding="utf-8")
@@ -182,7 +231,7 @@ def main() -> int:
     pages = [
         path
         for path in tracked
-        if path.suffix == ".md" and len(path.parts) == 2
+        if path.suffix == ".md" and len(path.parts) == 2 and path != SIDEBAR
     ]
     if not pages:
         errors.append("wiki: no tracked Markdown pages found")
@@ -217,6 +266,15 @@ def main() -> int:
                 f"{path}: heading-depth sequences differ from {chinese_path}: "
                 f"English {english_depths}; Chinese {chinese_depths}"
             )
+
+    for path in tracked:
+        if path.stem.startswith("_Sidebar") and path != SIDEBAR:
+            errors.append(f"{path}: the sidebar has no language counterpart; use wiki/_Sidebar.md")
+    if SIDEBAR not in tracked or not (root / SIDEBAR).is_file():
+        errors.append(f"{SIDEBAR}: required sidebar is missing")
+    else:
+        sidebar_lines = (root / SIDEBAR).read_text(encoding="utf-8").splitlines()
+        validate_sidebar(sidebar_lines, page_stems, errors)
 
     for suffix in ("", CHINESE_SUFFIX):
         home = PurePosixPath(f"wiki/Home{suffix}.md")

@@ -21,7 +21,7 @@ npm install --no-audit --no-fund
 ```bash
 npm run lint            # ESLint
 npm run test:server     # node --test，强制 c8 100/100/100/100
-npm run test:e2e        # Playwright（chromium）；首次运行时会安装浏览器
+npm run test:e2e        # Playwright（chromium）；会先运行 `playwright install chromium`
 npm test                # 以上全部（与 CI 一致）
 ```
 
@@ -136,6 +136,9 @@ bash scripts/release-notes.sh v3.1.0
 `python3 scripts/check-wiki.py` 强制执行：
 
 - 每个文件开头都有一个指向对应语言版本的语言切换链接。
+- `wiki/_Sidebar.md` 是唯一的例外：它没有对应语言版本，同时包含两种语言——一个展开的英文
+  `<details open>` 块和一个折叠的 `简体中文` 块。每个块链接该语言的所有页面，最后是首页。
+  新增页面时，两个块都要加上。
 - 两个文件的标题结构相同。
 - 页面之间通过裸页面名互相链接（英文页面用 `Installation`，中文页面用
   `Installation-zh-CN`），不使用 `.md` 路径，并且只链接同一语言的页面。

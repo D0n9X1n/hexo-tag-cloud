@@ -204,7 +204,7 @@ test('default config (no tag_cloud) → defaults flow through', async () => {
   await loadAndFire({});
   const js = getWrittenJs();
   assert.match(js, /TagCanvas\.textColour = "#333";/);
-  assert.match(js, /TagCanvas\.textHeight = 15;/);
+  assert.match(js, /var textHeight = 15;/);
   assert.match(js, /TagCanvas\.outlineColour = "#E2E1C1";/);
   assert.match(js, /TagCanvas\.maxSpeed = 0\.03;/);
   assert.match(js, /TagCanvas\.freezeActive = true;/);
@@ -241,7 +241,7 @@ test('all six knobs together', async () => {
   const js = getWrittenJs();
   assert.match(js, /TagCanvas\.textFont = "Comic Sans MS, sans-serif";/);
   assert.match(js, /TagCanvas\.textColour = "#abcdef";/);
-  assert.match(js, /TagCanvas\.textHeight = 25;/);
+  assert.match(js, /var textHeight = 25;/);
   assert.match(js, /TagCanvas\.outlineColour = "#fedcba";/);
   assert.match(js, /TagCanvas\.maxSpeed = 0\.07;/);
   assert.match(js, /TagCanvas\.freezeActive = true;/);
@@ -254,7 +254,7 @@ test('pauseOnSelected: false → freezeActive = false (regression for A defaulti
 
 test('textHeight: 0 → emits literal 0 (regression for `||` defaulting)', async () => {
   await loadAndFire({ tag_cloud: { textHeight: 0 } });
-  assert.match(getWrittenJs(), /TagCanvas\.textHeight = 0;/);
+  assert.match(getWrittenJs(), /var textHeight = 0;/);
 });
 
 // --- bug 1 regression (e2e via the full pipeline) -----------------------
@@ -296,15 +296,30 @@ test('inject: true writes tags with encoded, root-aware URLs; skips empty tags',
   await loadAndFire({ tag_cloud: { inject: true }, root: '/blog/', tags });
   const js = getWrittenJs();
   assert.ok(js.includes(
-    '[{"name":"中文","url":"/blog/tags/%E4%B8%AD%E6%96%87/"},' +
-    '{"name":"C++","url":"/blog/tags/C/"}]'), js);
+    '[{"name":"中文","url":"/blog/tags/%E4%B8%AD%E6%96%87/","size":20},' +
+    '{"name":"C++","url":"/blog/tags/C/","size":10}]'), js);
   assert.ok(!js.includes('empty'));
+});
+
+test('inject: true sizes tags 10–20px by post-count rank, like Hexo tagcloud()', async () => {
+  const tags = [
+    { name: 'a', path: 'tags/a/', length: 1 },
+    { name: 'b', path: 'tags/b/', length: 9 },
+    { name: 'c', path: 'tags/c/', length: 3 },
+    { name: 'd', path: 'tags/d/', length: 3 },
+    { name: 'e', path: 'tags/e/', length: 4 },
+  ];
+  await loadAndFire({ tag_cloud: { inject: true }, tags });
+  const sizes = JSON.parse(getWrittenJs().match(/var tags = (\[.*\]);/)[1])
+    .map(function (t) { return [t.name, t.size]; });
+  // distinct counts 1,3,4,9 → ranks 0, 1/3, 2/3, 1
+  assert.deepEqual(sizes, [['a', 10], ['b', 20], ['c', 13.33], ['d', 13.33], ['e', 16.67]]);
 });
 
 test('inject: true accepts a plain array and a missing locals store', async () => {
   await loadAndFire({ tag_cloud: { inject: true },
     tags: [{ name: 'a', path: 'tags/a/', length: 1 }] });
-  assert.ok(getWrittenJs().includes('[{"name":"a","url":"/tags/a/"}]'));
+  assert.ok(getWrittenJs().includes('[{"name":"a","url":"/tags/a/","size":10}]'));
   await loadAndFire({ tag_cloud: { inject: true } });
   assert.ok(getWrittenJs().includes('var tags = [];'));
   await loadAndFire({ tag_cloud: { inject: true }, tags: null });

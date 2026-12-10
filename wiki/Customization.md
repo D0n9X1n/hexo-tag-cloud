@@ -9,7 +9,7 @@ appearance and, with `inject`, how it gets onto the page.
 
 | key | default | type | description |
 |---|---|---|---|
-| `textFont` | `"Helvetica"` (with v3 CJK fallback stack auto-appended) | string | font stack for tag labels; quote families with spaces |
+| `textFont` | `"Helvetica"` with the CJK fallback stack appended | string | font stack for tag labels; quote families with spaces |
 | `textColor` | `"#333"` | CSS color | tag text color |
 | `textHeight` | `15` | px | tag text size |
 | `outlineColor` | `"#E2E1C1"` | CSS color | outline drawn around the active tag |
@@ -29,12 +29,12 @@ tag_cloud:
   mount: '#my-widgets, aside'
 ```
 
-## CJK font fallback (v3.0.0)
+## CJK font fallback
 
 If you supply `textFont` as a single family name (no comma) the plugin
 **automatically appends** a cross-platform CJK fallback stack
-(`PingFang SC`, `Hiragino Sans GB`, `Microsoft YaHei`, `Source Han Sans CN`,
-`Noto Sans CJK SC`, `sans-serif`) so non-Latin glyphs that the primary
+(`Arial`, `PingFang SC`, `Microsoft YaHei`, `Hiragino Sans GB`,
+`Source Han Sans CN`, `Noto Sans CJK SC`, `sans-serif`) so non-Latin glyphs that the primary
 font lacks fall through to the next family rather than rendering as `□`.
 
 If you supply a multi-family value (with commas) it is honored verbatim
@@ -57,6 +57,21 @@ at install time with `--canvas-width`, `--canvas-height` and
 `--canvas-style` (defaults `250`, `250`, `width: 100%;`), re-running with
 `--apply --force` to change it later. Inject mode always uses a 250×250
 canvas stretched to the container width.
+
+These attributes set the shape and the starting resolution. At start-up the
+cloud draws at the canvas's on-page width times the screen's pixel ratio (up to
+2×), so text stays sharp. Text scales by the same factor, so the layout matches
+the attribute size. The canvas's on-page size never changes: if the sharper
+size would move the box (for example, no CSS width, or a flex layout that grows
+it), the cloud draws at the attribute size instead. The default
+`style="width: 100%;"` keeps the sharp path.
+
+## Tag sizes
+
+Tags with more posts are drawn larger, from 0.6× to 1.3× `textHeight`. The
+sizes come from the font sizes Hexo's `tagcloud()` puts on each link (10–20px by
+post count); inject mode computes the same sizes. All tags share one size when
+they all have the same number of posts, or when `textHeight` is below 10.
 
 ## Recipes
 

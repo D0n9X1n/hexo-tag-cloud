@@ -16,7 +16,11 @@ skill 只有一个文件：
 npx hexo-tag-cloud install-skill           # 首次安装
 npx hexo-tag-cloud install-skill --force   # 更新旧版本
 npx hexo-tag-cloud install-skill --dry-run # 预览
+npx hexo-tag-cloud install-skill --target .claude/skills/hexo-tag-cloud  # 其他目录
 ```
+
+如果目标目录里已有文件，命令会以退出码 `4` 结束。`--force` 会在复制前删除整个目录，
+所以 `--target` 只能指向专门存放这个 skill 的目录。复制出错时也会以退出码 `4` 结束。
 
 如果想让同一个博客的所有协作者都能用，可以改为放到该仓库的
 `.claude/skills/hexo-tag-cloud/SKILL.md`。
@@ -38,7 +42,7 @@ skill 会按以下步骤进行：
    `node_modules/hexo-theme-*`）、对应的内置配方，以及按“是侧边栏的可能性”排序的模板列表。
 3. 选择一种方式：
    - **内置配方**：landscape、NexT、Butterfly、Fluid。
-   - **指定目标文件**：任意 `.ejs` / `.njk` / `.swig` / `.pug` / `.jade` 模板，
+   - **指定目标文件**：任意 `.ejs` / `.njk` / `.nunjucks` / `.swig` / `.pug` / `.jade` 模板，
      通过 `--target <file> --before "</aside>"` 写入。如果有两个候选看起来都合适，
      它会问你用哪一个。
    - **注入模式**：`tag_cloud.inject: true`，不改动任何模板。适用于 Icarus 这类 JSX 主题、
