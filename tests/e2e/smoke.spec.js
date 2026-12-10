@@ -169,5 +169,10 @@ test.describe('v3.1.1 ball: on-page size never changes', () => {
       const r = await measure(page, siteUrl, '#resCanvas{display:block}');
       expect(r).toEqual({ w: 500, cssW: 250, cssH: 250 });
     });
+    test('a padded canvas no CSS sizes keeps its 270x270 box', async ({ page, siteUrl }) => {
+      const r = await measure(page, siteUrl,
+        '#resCanvas{display:block;box-sizing:content-box;padding:10px}');
+      expect(r).toEqual({ w: 540, cssW: 270, cssH: 270 }); // backing = clientWidth (incl. padding) x 2
+    });
   });
 });

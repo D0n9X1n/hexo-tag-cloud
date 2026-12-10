@@ -20,7 +20,7 @@ works with any theme, and one command adds it to your sidebar.
 
 **[See it spin](https://d0n9x1n.github.io/hexo-tag-cloud/)** · [Read the guide](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/Installation) · [简体中文](https://github.com/D0n9X1n/hexo-tag-cloud/blob/master/README.ZH.md)
 
-[![The tag cloud in v3.1.0 (blurry, crowded) and in v3.1.1 (weighted tags, sharp text)](https://raw.githubusercontent.com/D0n9X1n/hexo-tag-cloud/master/assets/readme/hero.webp)](https://d0n9x1n.github.io/hexo-tag-cloud/)
+[![A rotating 3D tag cloud with bigger labels for popular tags](https://raw.githubusercontent.com/D0n9X1n/hexo-tag-cloud/master/assets/readme/hero.webp)](https://d0n9x1n.github.io/hexo-tag-cloud/)
 
 ## Add the cloud to your blog
 

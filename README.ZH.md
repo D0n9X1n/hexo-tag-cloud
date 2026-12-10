@@ -19,7 +19,7 @@
 
 **[看看效果](https://d0n9x1n.github.io/hexo-tag-cloud/)** · [阅读指南](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/Installation-zh-CN) · [English](https://github.com/D0n9X1n/hexo-tag-cloud/blob/master/README.md)
 
-[![v3.1.0（模糊、拥挤）与 v3.1.1（按权重显示、文字清晰）的标签云对比](https://raw.githubusercontent.com/D0n9X1n/hexo-tag-cloud/master/assets/readme/hero.webp)](https://d0n9x1n.github.io/hexo-tag-cloud/)
+[![旋转的 3D 标签云，热门标签字号更大](https://raw.githubusercontent.com/D0n9X1n/hexo-tag-cloud/master/assets/readme/hero.webp)](https://d0n9x1n.github.io/hexo-tag-cloud/)
 
 ## 把标签云加到博客
 

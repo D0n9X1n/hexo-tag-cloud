@@ -151,6 +151,7 @@ function fakeEnv(o) {
   // it does when no CSS width or height applies.
   const cssW = o.clientWidth === undefined ? 250 : o.clientWidth;
   const cssH = o.clientHeight === undefined ? cssW : o.clientHeight;
+  const pad = o.padding || 0; // clientWidth includes padding; computed width does not
   const canvas = {
     width: o.width === undefined ? 250 : o.width,
     height: o.height === undefined ? 250 : o.height,
@@ -158,12 +159,12 @@ function fakeEnv(o) {
     links: (o.sizes || ['10px', '20px']).map(function (fs) { return { fs: fs }; }),
     getElementsByTagName: function () { return this.links; },
     get clientWidth() {
-      if (this.style.width) return parseFloat(this.style.width);
-      return o.attrSized ? this.width : cssW;
+      if (this.style.width) return parseFloat(this.style.width) + 2 * pad;
+      return (o.attrSized ? this.width : cssW) + 2 * pad;
     },
     get clientHeight() {
-      if (this.style.height) return parseFloat(this.style.height);
-      return o.attrSized ? this.height : cssH;
+      if (this.style.height) return parseFloat(this.style.height) + 2 * pad;
+      return (o.attrSized ? this.height : cssH) + 2 * pad;
     },
   };
   const ids = { resCanvas: canvas, myCanvasContainer: container };
@@ -187,7 +188,11 @@ function fakeEnv(o) {
   const window = {
     devicePixelRatio: o.dpr,
     getComputedStyle: o.noComputedStyle ? undefined
-      : function (el) { return { fontSize: el.fs }; },
+      : function (el) {
+        if (el !== canvas) return { fontSize: el.fs };
+        return { width: (canvas.clientWidth - 2 * pad) + 'px',
+          height: (canvas.clientHeight - 2 * pad) + 'px' };
+      },
     addEventListener: function () {},
   };
   const document = {
@@ -260,6 +265,17 @@ test('HiDPI: pins the old size when no CSS sizes the canvas', () => {
   assert.deepEqual(env.canvas.style, { width: '250px', height: '250px' });
   assert.equal(env.canvas.clientWidth, 250);
   assert.equal(env.canvas.clientHeight, 250);
+});
+
+test('HiDPI: a padded canvas keeps its box when pinned', () => {
+  const env = run(renderTagCloudJs(baseOpts), fakeEnv({ dpr: 2, attrSized: true, padding: 10 }));
+  assert.deepEqual(env.canvas.style, { width: '250px', height: '250px' });
+  assert.equal(env.canvas.clientWidth, 270);
+});
+
+test('HiDPI: pins from client size when getComputedStyle is missing', () => {
+  const env = run(renderTagCloudJs(baseOpts), fakeEnv({ dpr: 2, attrSized: true, noComputedStyle: true }));
+  assert.deepEqual(env.canvas.style, { width: '250px', height: '250px' });
 });
 
 test('HiDPI: caps devicePixelRatio at 2 and keeps non-square aspect', () => {

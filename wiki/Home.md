@@ -9,7 +9,7 @@
 
 ---
 
-## What you get in v3.1
+## What you get
 
 | | |
 |---|---|

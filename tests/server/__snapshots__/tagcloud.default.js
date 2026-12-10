@@ -5,6 +5,8 @@ function start() {
     var textHeight = 15;
     var w = canvas.width, h = canvas.height;
     var cw = canvas.clientWidth, ch = canvas.clientHeight;
+    var cs = window.getComputedStyle ? window.getComputedStyle(canvas) : null;
+    var pinW = cs ? cs.width : cw + 'px', pinH = cs ? cs.height : ch + 'px';
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var k = w > 0 ? Math.round(cw * dpr) / w : 0;
     if (!(k > 1.01)) k = 1;
@@ -18,8 +20,8 @@ function start() {
     function run(scale) {
         canvas.width = Math.round(w * scale);
         canvas.height = Math.round(h * scale);
-        if (canvas.clientWidth !== cw) canvas.style.width = cw + 'px';
-        if (canvas.clientHeight !== ch) canvas.style.height = ch + 'px';
+        if (canvas.clientWidth !== cw) canvas.style.width = pinW;
+        if (canvas.clientHeight !== ch) canvas.style.height = pinH;
         TagCanvas.textFont = "Helvetica, Arial, \"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans CN\", \"Noto Sans CJK SC\", sans-serif";
         TagCanvas.textColour = "#333";
         TagCanvas.textHeight = textHeight * scale;

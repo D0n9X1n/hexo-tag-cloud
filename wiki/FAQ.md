@@ -29,15 +29,14 @@ Not with an option. Weighting follows the font sizes in the canvas links.
 With a template install you can call `tagcloud({ min_font: 15, max_font: 15 })`
 in your theme so that every tag gets the same size.
 
-## Why does the text look sharper than in 3.1.0?
+## Is the text sharp on Retina screens?
 
-Since 3.1.1 the canvas draws at the screen's pixel ratio, up to 2×. The
-canvas keeps its size on the page; only its drawing resolution changes.
+Yes. The canvas draws at the screen's pixel ratio, up to 2×. The canvas keeps
+its size on the page; only its drawing resolution changes.
 
 ## Does the cloud stop the page from scrolling?
 
-No. Since 3.1.1 the mouse wheel scrolls the page, even with the pointer over the
-cloud. Earlier versions caught wheel events over the canvas.
+No. The mouse wheel scrolls the page, even with the pointer over the cloud.
 
 ## How do I change the colours, size or speed?
 
