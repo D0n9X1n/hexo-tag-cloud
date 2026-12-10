@@ -4,8 +4,9 @@ function start() {
     var canvas = document.getElementById('resCanvas');
     var textHeight = 15;
     var w = canvas.width, h = canvas.height;
+    var cw = canvas.clientWidth, ch = canvas.clientHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var k = w > 0 ? Math.round(canvas.clientWidth * dpr) / w : 0;
+    var k = w > 0 ? Math.round(cw * dpr) / w : 0;
     if (!(k > 1.01)) k = 1;
     var sizes = {}, n = 0;
     var links = canvas.getElementsByTagName('a');
@@ -17,6 +18,8 @@ function start() {
     function run(scale) {
         canvas.width = Math.round(w * scale);
         canvas.height = Math.round(h * scale);
+        if (canvas.clientWidth !== cw) canvas.style.width = cw + 'px';
+        if (canvas.clientHeight !== ch) canvas.style.height = ch + 'px';
         TagCanvas.textFont = "Helvetica, Arial, \"PingFang SC\", \"Microsoft YaHei\", \"Hiragino Sans GB\", \"Source Han Sans CN\", \"Noto Sans CJK SC\", sans-serif";
         TagCanvas.textColour = "#333";
         TagCanvas.textHeight = textHeight * scale;
@@ -30,7 +33,7 @@ function start() {
         TagCanvas.zoom = 0.8;
         TagCanvas.wheelZoom = false;
         TagCanvas.outlineMethod = 'block';
-        TagCanvas.minBrightness = 0.2;
+        TagCanvas.minBrightness = 0.35;
         TagCanvas.depth = 0.92;
         TagCanvas.pulsateTo = 0.6;
         TagCanvas.initial = [0.1, -0.1];

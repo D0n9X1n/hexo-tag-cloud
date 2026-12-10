@@ -176,13 +176,17 @@ def validate_sidebar(
     """
     blocks: list[tuple[int, int]] = []
     start: int | None = None
+    balanced = True
     for index, line in enumerate(lines):
         if line.startswith("<details"):
+            balanced = balanced and start is None
             start = index
-        elif line.strip() == "</details>" and start is not None:
-            blocks.append((start, index))
+        elif line.strip() == "</details>":
+            balanced = balanced and start is not None
+            if start is not None:
+                blocks.append((start, index))
             start = None
-    if len(blocks) != 2:
+    if len(blocks) != 2 or not balanced or start is not None:
         errors.append(f"{SIDEBAR}: expected an English and a 简体中文 <details> block")
         return
     for (label, opener, summary), (first, last) in zip(SIDEBAR_BLOCKS, blocks):
@@ -263,6 +267,9 @@ def main() -> int:
                 f"English {english_depths}; Chinese {chinese_depths}"
             )
 
+    for path in tracked:
+        if path.stem.startswith("_Sidebar") and path != SIDEBAR:
+            errors.append(f"{path}: the sidebar has no language counterpart; use wiki/_Sidebar.md")
     if SIDEBAR not in tracked or not (root / SIDEBAR).is_file():
         errors.append(f"{SIDEBAR}: required sidebar is missing")
     else:

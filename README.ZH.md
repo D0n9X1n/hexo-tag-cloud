@@ -62,7 +62,7 @@ npx hexo-tag-cloud install-skill
 | 方式 | 命令 | 是否修改主题文件 | 适用范围 |
 |---|---|---|---|
 | 内置配方 | `npx hexo-tag-cloud install` | 写入一个受管代码块 | landscape、NexT、Butterfly、Fluid |
-| 任意模板 | `npx hexo-tag-cloud install --target <file> --before "</aside>"` | 写入一个受管代码块 | 任意 `.ejs` / `.njk` / `.swig` / `.pug` 模板 |
+| 任意模板 | `npx hexo-tag-cloud install --target <file> --before "</aside>"` | 写入一个受管代码块 | 任意 `.ejs` / `.njk` / `.nunjucks` / `.swig` / `.pug` / `.jade` 模板 |
 | 注入模式 | 在 `_config.yml` 中设置 `tag_cloud.inject: true` | 不修改 | 所有主题，包括 Icarus |
 
 运行 `npx hexo-tag-cloud inspect` 可以列出主题的模板，最像侧边栏的排在最前。

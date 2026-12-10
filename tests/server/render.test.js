@@ -146,12 +146,25 @@ function fakeEnv(o) {
   o = o || {};
   const starts = [];
   const container = { style: {} };
+  // By default CSS sizes the canvas (clientWidth/Height stay put when the
+  // attributes change). `attrSized` makes the box follow the attributes, as
+  // it does when no CSS width or height applies.
+  const cssW = o.clientWidth === undefined ? 250 : o.clientWidth;
+  const cssH = o.clientHeight === undefined ? cssW : o.clientHeight;
   const canvas = {
     width: o.width === undefined ? 250 : o.width,
     height: o.height === undefined ? 250 : o.height,
-    clientWidth: o.clientWidth === undefined ? 250 : o.clientWidth,
+    style: {},
     links: (o.sizes || ['10px', '20px']).map(function (fs) { return { fs: fs }; }),
     getElementsByTagName: function () { return this.links; },
+    get clientWidth() {
+      if (this.style.width) return parseFloat(this.style.width);
+      return o.attrSized ? this.width : cssW;
+    },
+    get clientHeight() {
+      if (this.style.height) return parseFloat(this.style.height);
+      return o.attrSized ? this.height : cssH;
+    },
   };
   const ids = { resCanvas: canvas, myCanvasContainer: container };
   const TagCanvas = {
@@ -236,9 +249,22 @@ test('HiDPI: backing store follows rendered width × devicePixelRatio', () => {
   assert.equal(s.weightSizeMax, 19.5 * 1.6);
 });
 
+test('HiDPI: leaves CSS-sized canvases alone', () => {
+  const env = run(renderTagCloudJs(baseOpts), fakeEnv({ dpr: 2, clientWidth: 200 }));
+  assert.deepEqual(env.canvas.style, {});
+});
+
+test('HiDPI: pins the old size when no CSS sizes the canvas', () => {
+  const env = run(renderTagCloudJs(baseOpts), fakeEnv({ dpr: 2, attrSized: true }));
+  assert.equal(env.starts[0].canvasWidth, 500);
+  assert.deepEqual(env.canvas.style, { width: '250px', height: '250px' });
+  assert.equal(env.canvas.clientWidth, 250);
+  assert.equal(env.canvas.clientHeight, 250);
+});
+
 test('HiDPI: caps devicePixelRatio at 2 and keeps non-square aspect', () => {
   const env = run(renderTagCloudJs(baseOpts),
-    fakeEnv({ dpr: 3, width: 300, height: 150, clientWidth: 300 }));
+    fakeEnv({ dpr: 3, width: 300, height: 150, clientWidth: 300, clientHeight: 150 }));
   assert.equal(env.starts[0].canvasWidth, 600);
   assert.equal(env.starts[0].canvasHeight, 300);
 });

@@ -21,7 +21,9 @@ npx hexo-tag-cloud install-skill --dry-run # preview
 npx hexo-tag-cloud install-skill --target .claude/skills/hexo-tag-cloud  # another folder
 ```
 
-If the folder already has files, the command exits `4` unless you add `--force`.
+If the folder already has files, the command exits `4`. `--force` deletes the
+whole folder before it copies the skill, so point `--target` only at a folder
+that holds nothing but this skill. Copy errors also exit `4`.
 
 To share it with everyone working on one blog, put it in that repository's
 `.claude/skills/hexo-tag-cloud/SKILL.md` instead.
@@ -44,7 +46,7 @@ The skill works through these steps:
    likely each one is to be the sidebar.
 3. Chooses a path:
    - **Built-in recipe**: landscape, NexT, Butterfly, Fluid.
-   - **Explicit target**: any `.ejs` / `.njk` / `.swig` / `.pug` / `.jade`
+   - **Explicit target**: any `.ejs` / `.njk` / `.nunjucks` / `.swig` / `.pug` / `.jade`
      template, via `--target <file> --before "</aside>"`. If two candidates look
      plausible, it asks you which one to use.
    - **Inject mode**: `tag_cloud.inject: true`, with no template edits. It uses this

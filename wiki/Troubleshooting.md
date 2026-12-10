@@ -71,7 +71,7 @@ one at a time to find the culprit.
 | 1 | bad arguments, theme not detected, no built-in recipe, or unsupported engine (`.jsx`) | run `npx hexo-tag-cloud inspect`, then pass `--target <file>`, or use `tag_cloud.inject: true` |
 | 2 | managed block edited by hand | keep your edits, or run `--apply --force` |
 | 3 | hand-written tag cloud without markers | remove it and re-run, or keep it |
-| 4 | target template missing or unwritable; for `install-skill`, the skill folder already has files | check `--theme-dir` / `--target` against `inspect`; for `install-skill`, add `--force` or pick another `--target` |
+| 4 | target template missing or unwritable; for `install-skill`, the skill folder already has files | check `--theme-dir` / `--target` against `inspect`; for `install-skill`, pick another `--target` (`--force` deletes everything in that folder first) |
 
 A nested `theme:` mapping in `_config.yml` can't be auto-detected. Pass
 `--theme <name>` instead.

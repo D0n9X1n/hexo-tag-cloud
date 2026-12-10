@@ -132,3 +132,42 @@ test.describe('v3.1.1 ball: weighted, crisp, scroll-friendly', () => {
     await page.waitForFunction((y) => window.scrollY > y, before);
   });
 });
+
+test.describe('v3.1.1 ball: on-page size never changes', () => {
+  async function measure(page, siteUrl, css) {
+    await page.addInitScript((rule) => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const c = document.getElementById('resCanvas');
+        c.removeAttribute('style');
+        const s = document.createElement('style');
+        s.textContent = rule;
+        document.head.appendChild(s);
+      });
+    }, css);
+    await page.goto(siteUrl + '/');
+    await page.waitForFunction(() => (
+      typeof TagCanvas !== 'undefined' && TagCanvas.tc && TagCanvas.tc.resCanvas  // eslint-disable-line no-undef
+    ));
+    return page.evaluate(() => {
+      const c = document.getElementById('resCanvas');
+      const r = c.getBoundingClientRect();
+      return { w: c.width, cssW: r.width, cssH: r.height };
+    });
+  }
+
+  test.describe('at DPR 1', () => {
+    test.use({ deviceScaleFactor: 1 });
+    test('a 250px canvas keeps its 250x250 backing store', async ({ page, siteUrl }) => {
+      const r = await measure(page, siteUrl, '#resCanvas{width:250px}');
+      expect(r).toEqual({ w: 250, cssW: 250, cssH: 250 });
+    });
+  });
+
+  test.describe('at DPR 2', () => {
+    test.use({ deviceScaleFactor: 2 });
+    test('a canvas no CSS sizes keeps its 250x250 box', async ({ page, siteUrl }) => {
+      const r = await measure(page, siteUrl, '#resCanvas{display:block}');
+      expect(r).toEqual({ w: 500, cssW: 250, cssH: 250 });
+    });
+  });
+});

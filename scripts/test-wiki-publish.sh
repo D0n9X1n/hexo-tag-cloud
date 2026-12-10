@@ -222,6 +222,14 @@ mutate_sidebar_unknown_link() {
   replace_fixture_text "$1" _Sidebar '](FAQ)' '](Missing-Page)'
 }
 
+mutate_sidebar_unclosed_block() {
+  printf '\n<details>\n' >> "$1/wiki/_Sidebar.md"
+}
+
+mutate_sidebar_counterpart() {
+  cp "$1/wiki/_Sidebar.md" "$1/wiki/_Sidebar-zh-CN.md"
+}
+
 mutate_home_links_sidebar() {
   printf '\n[Sidebar](_Sidebar)\n' >> "$1/wiki/Home.md"
 }
@@ -250,6 +258,8 @@ assert_checker_rejects sidebar-missing-page 'wiki/_Sidebar.md: English block is 
 assert_checker_rejects sidebar-cross-language 'wiki/_Sidebar.md: 简体中文 block' mutate_sidebar_cross_language
 assert_checker_rejects sidebar-one-block 'wiki/_Sidebar.md: expected an English and a 简体中文 <details> block' mutate_sidebar_one_block
 assert_checker_rejects sidebar-unknown-link 'wiki/_Sidebar.md:10: cross-page link target does not exist: Missing-Page' mutate_sidebar_unknown_link
+assert_checker_rejects sidebar-unclosed-block 'wiki/_Sidebar.md: expected an English and a 简体中文 <details> block' mutate_sidebar_unclosed_block
+assert_checker_rejects sidebar-counterpart 'wiki/_Sidebar-zh-CN.md: the sidebar has no language counterpart' mutate_sidebar_counterpart
 assert_checker_rejects home-links-sidebar 'cross-page link target does not exist: _Sidebar' mutate_home_links_sidebar
 
 printf 'wiki publish test passed\n'

@@ -64,7 +64,7 @@ Three ways in. Each install command is a dry run until you add `--apply`.
 | path | command | edits theme files | works with |
 |---|---|---|---|
 | Built-in recipe | `npx hexo-tag-cloud install` | one managed block | landscape, NexT, Butterfly, Fluid |
-| Any template | `npx hexo-tag-cloud install --target <file> --before "</aside>"` | one managed block | any `.ejs` / `.njk` / `.swig` / `.pug` template |
+| Any template | `npx hexo-tag-cloud install --target <file> --before "</aside>"` | one managed block | any `.ejs` / `.njk` / `.nunjucks` / `.swig` / `.pug` / `.jade` template |
 | Inject mode | `tag_cloud.inject: true` in `_config.yml` | none | every theme, including Icarus |
 
 Run `npx hexo-tag-cloud inspect` to list your theme's templates, most sidebar-like
