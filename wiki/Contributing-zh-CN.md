@@ -21,7 +21,7 @@ npm install --no-audit --no-fund
 ```bash
 npm run lint            # ESLint
 npm run test:server     # node --test，强制 c8 100/100/100/100
-npm run test:e2e        # Playwright（chromium）；首次运行时会安装浏览器
+npm run test:e2e        # Playwright（chromium）；会先运行 `playwright install chromium`
 npm test                # 以上全部（与 CI 一致）
 ```
 

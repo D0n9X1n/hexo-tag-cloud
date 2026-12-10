@@ -20,6 +20,9 @@ Each page has an English `wiki/<Page>.md` and a Chinese `wiki/<Page>-zh-CN.md`. 
 languages in one file. Update both files in the same change, keep their heading structure
 identical, start each with a language-switch link to its counterpart, and link other pages by
 bare page name (`Installation`, `Installation-zh-CN`) in the same language.
+The one exception is `wiki/_Sidebar.md`, the navigation for both languages: an English
+`<details open>` block and a collapsed `简体中文` block, each linking every page of its language,
+Home last. Add each new page to both blocks. Pages never link to `_Sidebar`.
 `python3 scripts/check-wiki.py` enforces this in CI.
 
 **Load only the English files for routine agent context.** Read a `-zh-CN` file only when the

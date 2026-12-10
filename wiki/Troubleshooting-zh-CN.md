@@ -66,10 +66,10 @@ HTML 后处理插件。逐个禁用这些插件，即可找出问题所在。
 
 | 退出码 | 含义 | 解决方法 |
 |---|---|---|
-| 1 | 无法识别主题、没有内置配方，或模板引擎不受支持（`.jsx`） | 运行 `npx hexo-tag-cloud inspect`，然后传入 `--target <file>`，或使用 `tag_cloud.inject: true` |
+| 1 | 参数错误、无法识别主题、没有内置配方，或模板引擎不受支持（`.jsx`） | 运行 `npx hexo-tag-cloud inspect`，然后传入 `--target <file>`，或使用 `tag_cloud.inject: true` |
 | 2 | 受管代码块被手动修改过 | 保留你的修改，或运行 `--apply --force` |
 | 3 | 存在没有标记的手写标签云 | 删除后重新运行，或保留它 |
-| 4 | 目标模板不存在或无法写入 | 对照 `inspect` 的输出检查 `--theme-dir` / `--target` |
+| 4 | 目标模板不存在或无法写入；对 `install-skill` 而言，是 skill 目录里已有文件 | 对照 `inspect` 的输出检查 `--theme-dir` / `--target`；对 `install-skill`，加上 `--force` 或换一个 `--target` |
 
 `_config.yml` 中嵌套形式的 `theme:` 映射无法被自动识别，请改为传入
 `--theme <name>`。

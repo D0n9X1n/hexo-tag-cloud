@@ -16,7 +16,10 @@ skill 只有一个文件：
 npx hexo-tag-cloud install-skill           # 首次安装
 npx hexo-tag-cloud install-skill --force   # 更新旧版本
 npx hexo-tag-cloud install-skill --dry-run # 预览
+npx hexo-tag-cloud install-skill --target .claude/skills/hexo-tag-cloud  # 其他目录
 ```
+
+如果目标目录里已有文件，命令会以退出码 `4` 结束，除非加上 `--force`。
 
 如果想让同一个博客的所有协作者都能用，可以改为放到该仓库的
 `.claude/skills/hexo-tag-cloud/SKILL.md`。

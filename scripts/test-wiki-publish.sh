@@ -32,6 +32,7 @@ git -C "$wiki_repo" commit -q -m seed
 printf '# home\n' > "$source_dir/Home.md"
 printf '# 首页\n' > "$source_dir/Home-zh-CN.md"
 printf '# current\n' > "$source_dir/Keep.md"
+printf '<details open>\n</details>\n' > "$source_dir/_Sidebar.md"
 printf 'not a wiki page\n' > "$source_dir/ignored.txt"
 
 first_output="$tmp/first-output"
@@ -41,6 +42,7 @@ GITHUB_OUTPUT="$first_output" "$publisher" "$source_dir" "$wiki_repo" 0123456789
 [[ "$(git -C "$wiki_repo" branch --show-current)" == "master" ]] || fail "publisher changed branch"
 [[ -f "$wiki_repo/Home.md" ]] || fail "publisher omitted a new page"
 [[ -f "$wiki_repo/Home-zh-CN.md" ]] || fail "publisher omitted the Chinese page"
+cmp -s "$source_dir/_Sidebar.md" "$wiki_repo/_Sidebar.md" || fail "publisher did not copy _Sidebar.md"
 [[ "$(<"$wiki_repo/Keep.md")" == "# current" ]] || fail "publisher did not update a page"
 [[ ! -e "$wiki_repo/Stale.md" ]] || fail "publisher retained a deleted page"
 [[ ! -e "$wiki_repo/ignored.txt" ]] || fail "publisher copied a non-Markdown file"
@@ -194,6 +196,36 @@ mutate_missing_home_chinese_link() {
   replace_fixture_text "$1" Home-zh-CN '](Customization-zh-CN)' '](Installation-zh-CN)'
 }
 
+mutate_missing_sidebar() {
+  rm "$1/wiki/_Sidebar.md"
+}
+
+mutate_sidebar_missing_page() {
+  replace_fixture_text "$1" _Sidebar '- [FAQ](FAQ)' ''
+}
+
+mutate_sidebar_cross_language() {
+  replace_fixture_text "$1" _Sidebar '](FAQ-zh-CN)' '](FAQ)'
+}
+
+mutate_sidebar_one_block() {
+  python3 - "$1/wiki/_Sidebar.md" <<'PY2'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+path.write_text(text[: text.index("<details>\n<summary><b>简体中文")], encoding="utf-8")
+PY2
+}
+
+mutate_sidebar_unknown_link() {
+  replace_fixture_text "$1" _Sidebar '](FAQ)' '](Missing-Page)'
+}
+
+mutate_home_links_sidebar() {
+  printf '\n[Sidebar](_Sidebar)\n' >> "$1/wiki/Home.md"
+}
+
 (
   cd "$checker_fixture"
   python3 scripts/check-wiki.py
@@ -212,5 +244,12 @@ assert_checker_rejects md-link 'cross-page link must omit .md' mutate_md_link
 assert_checker_rejects unknown-link 'cross-page link target does not exist: Missing-Page' mutate_unknown_link
 assert_checker_rejects missing-home-english-link 'wiki/Home.md: missing link to Customization' mutate_missing_home_english_link
 assert_checker_rejects missing-home-chinese-link 'wiki/Home-zh-CN.md: missing link to Customization-zh-CN' mutate_missing_home_chinese_link
+
+assert_checker_rejects missing-sidebar 'wiki/_Sidebar.md: required sidebar is missing' mutate_missing_sidebar
+assert_checker_rejects sidebar-missing-page 'wiki/_Sidebar.md: English block is missing a link to FAQ' mutate_sidebar_missing_page
+assert_checker_rejects sidebar-cross-language 'wiki/_Sidebar.md: 简体中文 block' mutate_sidebar_cross_language
+assert_checker_rejects sidebar-one-block 'wiki/_Sidebar.md: expected an English and a 简体中文 <details> block' mutate_sidebar_one_block
+assert_checker_rejects sidebar-unknown-link 'wiki/_Sidebar.md:10: cross-page link target does not exist: Missing-Page' mutate_sidebar_unknown_link
+assert_checker_rejects home-links-sidebar 'cross-page link target does not exist: _Sidebar' mutate_home_links_sidebar
 
 printf 'wiki publish test passed\n'

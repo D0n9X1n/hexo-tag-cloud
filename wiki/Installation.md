@@ -69,7 +69,7 @@ npx hexo-tag-cloud install --target layout/_partial/sidebar.ejs --before "</asid
 ```
 
 - `--target` is resolved relative to the theme directory. The engine is
-  inferred from the extension (`.ejs`, `.njk`, `.swig`, `.pug`, `.jade`).
+  inferred from the extension (`.ejs`, `.njk`, `.nunjucks`, `.swig`, `.pug`, `.jade`).
 - `--before <text>` inserts the block before the **last** line that contains
   `<text>`. Without it, the block is appended to the end of the file.
 - The installer never removes or rewrites content outside its markers.
@@ -118,6 +118,22 @@ that are deployed under a sub-path (`root: /blog/`) working. Change the size wit
   Add `--apply --force` to replace your edits.
 - If a hand-written tag cloud without markers exists, re-running exits **3**.
   Remove it, or keep it and skip the installer.
+
+## CLI reference
+
+`npx hexo-tag-cloud install` takes these flags. `inspect` takes `--theme` and `--theme-dir`.
+
+| flag | default | purpose |
+|---|---|---|
+| `--theme <name>` | from `_config.yml` | override theme detection |
+| `--theme-dir <path>` | `themes/<name>`, then `node_modules/hexo-theme-<name>` | theme directory |
+| `--target <file>` | the theme's recipe | any template, relative to the theme directory |
+| `--before <text>` | append | insert before the last line containing `<text>` |
+| `--apply` | off (dry run) | write the change |
+| `--force` | off | replace a managed block you edited by hand |
+| `--canvas-width` / `--canvas-height` / `--canvas-style` | `250` / `250` / `width: 100%;` | canvas size |
+
+Exit codes are listed in [Troubleshooting](Troubleshooting#installer-exit-codes).
 
 ## Build
 

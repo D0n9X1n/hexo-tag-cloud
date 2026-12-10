@@ -18,7 +18,10 @@ the npm package:
 npx hexo-tag-cloud install-skill           # first install
 npx hexo-tag-cloud install-skill --force   # refresh an older copy
 npx hexo-tag-cloud install-skill --dry-run # preview
+npx hexo-tag-cloud install-skill --target .claude/skills/hexo-tag-cloud  # another folder
 ```
+
+If the folder already has files, the command exits `4` unless you add `--force`.
 
 To share it with everyone working on one blog, put it in that repository's
 `.claude/skills/hexo-tag-cloud/SKILL.md` instead.

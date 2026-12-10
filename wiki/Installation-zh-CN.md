@@ -69,7 +69,7 @@ npx hexo-tag-cloud install --target layout/_partial/sidebar.ejs --before "</asid
 ```
 
 - `--target` 的路径相对于主题目录解析。模板引擎根据扩展名推断
-  （`.ejs`、`.njk`、`.swig`、`.pug`、`.jade`）。
+  （`.ejs`、`.njk`、`.nunjucks`、`.swig`、`.pug`、`.jade`）。
 - `--before <text>` 会把代码块插入到**最后一个**包含 `<text>` 的行之前。
   不指定时，代码块会追加到文件末尾。
 - 安装器绝不会删除或改写标记之外的内容。
@@ -117,6 +117,22 @@ Nunjucks 和 Pug 版本的代码块与此等价。`tagcloud()` 提供 TagCanvas 
   加上 `--apply --force` 可以覆盖你的修改。
 - 如果存在没有标记的手写标签云，重复执行会以退出码 **3** 结束。
   请删除它，或者保留它并跳过安装器。
+
+## 命令行参考
+
+`npx hexo-tag-cloud install` 支持以下参数。`inspect` 支持 `--theme` 和 `--theme-dir`。
+
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `--theme <name>` | 读取 `_config.yml` | 指定主题 |
+| `--theme-dir <path>` | `themes/<name>`，其次 `node_modules/hexo-theme-<name>` | 主题目录 |
+| `--target <file>` | 主题的内置配方 | 任意模板，路径相对于主题目录 |
+| `--before <text>` | 追加到文件末尾 | 插入到最后一个包含 `<text>` 的行之前 |
+| `--apply` | 关闭（只预览） | 写入修改 |
+| `--force` | 关闭 | 覆盖被手动修改过的受管代码块 |
+| `--canvas-width` / `--canvas-height` / `--canvas-style` | `250` / `250` / `width: 100%;` | 画布尺寸 |
+
+退出码见 [故障排查](Troubleshooting-zh-CN)。
 
 ## 构建
 

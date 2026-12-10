@@ -21,7 +21,7 @@ Use Node.js 20 or 22. CI runs Node 20, and c8 crashes on Node 26.
 ```bash
 npm run lint            # ESLint
 npm run test:server     # node --test, c8 100/100/100/100 enforced
-npm run test:e2e        # Playwright (chromium); installs browsers on first run
+npm run test:e2e        # Playwright (chromium); runs `playwright install chromium` first
 npm test                # all of the above (CI parity)
 ```
 

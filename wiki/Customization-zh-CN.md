@@ -9,7 +9,7 @@
 
 | key | 默认值 | 类型 | 说明 |
 |---|---|---|---|
-| `textFont` | `"Helvetica"`（v3 会自动追加 CJK 后备字体栈） | 字符串 | 标签文字的字体栈；含空格的字体名需加引号 |
+| `textFont` | `"Helvetica"`（自动追加 CJK 后备字体栈） | 字符串 | 标签文字的字体栈；含空格的字体名需加引号 |
 | `textColor` | `"#333"` | CSS 颜色 | 标签文字颜色 |
 | `textHeight` | `15` | px | 标签文字大小 |
 | `outlineColor` | `"#E2E1C1"` | CSS 颜色 | 当前激活标签的轮廓颜色 |
@@ -28,10 +28,10 @@ tag_cloud:
   mount: '#my-widgets, aside'
 ```
 
-## CJK 字体后备（v3.0.0）
+## CJK 字体后备
 
 如果 `textFont` 只填了一个字体名（不含逗号），插件会**自动追加**一组跨平台的
-CJK 后备字体栈（`PingFang SC`、`Hiragino Sans GB`、`Microsoft YaHei`、
+CJK 后备字体栈（`Arial`、`PingFang SC`、`Microsoft YaHei`、`Hiragino Sans GB`、
 `Source Han Sans CN`、`Noto Sans CJK SC`、`sans-serif`）。这样，主字体缺少的
 非拉丁字符会依次交给后面的字体渲染，而不会显示成 `□`。
 
@@ -53,6 +53,16 @@ tag_cloud:
 `--canvas-height` 和 `--canvas-style` 设置（默认分别为 `250`、`250`、
 `width: 100%;`）；之后要修改，带上 `--apply --force` 重新运行即可。
 注入模式始终使用 250×250 的画布，并拉伸到容器宽度。
+
+这些属性决定画布的形状和初始分辨率。启动时，标签云按画布在页面上的宽度乘以屏幕像素比
+（最高 2 倍）绘制，所以文字清晰。文字按同样的倍数缩放，布局与属性尺寸一致。
+画布在页面上的大小不会改变。
+
+## 标签大小
+
+文章越多的标签画得越大，范围是 `textHeight` 的 0.6 到 1.3 倍。字号来自 Hexo 的
+`tagcloud()` 给每个链接设置的字号（按文章数为 10–20px）；注入模式会计算同样的字号。
+所有标签文章数相同时，或 `textHeight` 小于 10 时，所有标签字号相同。
 
 ## 配置示例
 
