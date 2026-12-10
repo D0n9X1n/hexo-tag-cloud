@@ -87,6 +87,6 @@ tag_cloud:
 
 [Every option, with recipes →](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/Customization)
 
-**[Browse the wiki](https://github.com/D0n9X1n/hexo-tag-cloud/wiki)** · [FAQ](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/FAQ) · [Troubleshooting](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/Troubleshooting) · [Upgrade from 2.x](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/Migration-v2-to-v3)
+**[Browse the wiki](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/Home)** · [FAQ](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/FAQ) · [Troubleshooting](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/Troubleshooting) · [Upgrade from 2.x](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/Migration-v2-to-v3)
 
 [Report an issue](https://github.com/D0n9X1n/hexo-tag-cloud/issues) · [Contribute](https://github.com/D0n9X1n/hexo-tag-cloud/wiki/Contributing) · [MIT license](https://github.com/D0n9X1n/hexo-tag-cloud/blob/master/LICENSE) · Drawn by [TagCanvas](https://www.goat1000.com/tagcanvas.php) by Graham Breach.
