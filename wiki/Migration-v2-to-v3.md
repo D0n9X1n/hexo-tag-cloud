@@ -17,7 +17,7 @@ replaces hand edits with one managed block that you can upgrade later.
 ## Requirements
 
 - Hexo `>= 5` (2.x accepted Hexo 4).
-- Node.js `>= 18`.
+- Node.js `>= 26`.
 
 ## Why a major version
 

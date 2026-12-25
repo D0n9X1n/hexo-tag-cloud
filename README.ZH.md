@@ -23,7 +23,7 @@
 
 ## 把标签云加到博客
 
-在 Hexo 站点目录下运行（Node.js 18+，Hexo 5+）：
+在 Hexo 站点目录下运行（Node.js 26+，Hexo 5+）：
 
 ```sh
 npm install hexo-tag-cloud --save

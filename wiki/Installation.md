@@ -16,7 +16,7 @@ It runs these same steps and asks for your approval before writing anything.
 
 ## Prerequisites
 
-- Node.js ≥ 18
+- Node.js ≥ 26
 - Hexo ≥ 5
 - A Hexo site (a directory that contains `_config.yml`)
 

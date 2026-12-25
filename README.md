@@ -24,7 +24,7 @@ works with any theme, and one command adds it to your sidebar.
 
 ## Add the cloud to your blog
 
-From your Hexo site directory (Node.js 18+, Hexo 5+):
+From your Hexo site directory (Node.js 26+, Hexo 5+):
 
 ```sh
 npm install hexo-tag-cloud --save

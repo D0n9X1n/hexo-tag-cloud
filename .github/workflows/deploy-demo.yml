@@ -67,7 +67,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.freshness.outputs.stale != 'true'
         with:
-          node-version: 20.x
+          node-version: 26.x
 
       # This repo gitignores package-lock.json, so `cache: 'npm'` would fail.
       - name: Cache npm packages

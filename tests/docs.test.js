@@ -62,11 +62,11 @@ test('LICENSE is present and is MIT', () => {
     'LICENSE must look like MIT');
 });
 
-test('package.json declares engines.node>=18 and peerDependencies.hexo>=5', () => {
+test('package.json declares engines.node>=26 and peerDependencies.hexo>=5', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(typeof pkg.engines, 'object');
-  assert.equal(pkg.engines.node, '>=18',
-    'package.json#engines.node must be ">=18"');
+  assert.equal(pkg.engines.node, '>=26',
+    'package.json#engines.node must be ">=26"');
   assert.equal(typeof pkg.peerDependencies, 'object');
   assert.equal(pkg.peerDependencies.hexo, '>=5',
     'package.json#peerDependencies.hexo must be ">=5"');

@@ -14,7 +14,7 @@ cd hexo-tag-cloud
 npm install --no-audit --no-fund
 ```
 
-请使用 Node.js 20 或 22。CI 使用 Node 20，而 c8 在 Node 26 上会崩溃。
+请使用 Node.js 26，与 CI 一致。
 
 ## 运行测试套件
 
