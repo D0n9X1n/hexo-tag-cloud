@@ -16,7 +16,7 @@ npx hexo-tag-cloud install --apply  # 写入
 ## 环境要求
 
 - Hexo `>= 5`（2.x 支持 Hexo 4）。
-- Node.js `>= 18`。
+- Node.js `>= 26`。
 
 ## 为什么是大版本升级
 

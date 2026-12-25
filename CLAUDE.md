@@ -55,7 +55,7 @@ python3 scripts/check-wiki.py
 bash scripts/test-release-notes.sh && bash scripts/test-wiki-publish.sh
 ```
 
-Use Node 20 or 22. CI runs Node 20, and c8 crashes on Node 26.
+Use Node 26, as CI does.
 
 ## Rules
 

@@ -16,7 +16,7 @@
 
 ## 前置条件
 
-- Node.js ≥ 18
+- Node.js ≥ 26
 - Hexo ≥ 5
 - 一个 Hexo 站点（包含 `_config.yml` 的目录）
 
